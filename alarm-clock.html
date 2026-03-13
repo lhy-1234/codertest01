@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>闹钟应用</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2em;
+        }
+
+        .clock-display {
+            text-align: center;
+            font-size: 3em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 30px;
+            font-family: 'Courier New', monospace;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .alarm-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .alarm-form input[type="time"] {
+            flex: 1;
+            padding: 15px;
+            font-size: 1.2em;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .alarm-form input[type="time"]:focus {
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            font-size: 1em;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .btn-add {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-add:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .btn-stop {
+            background: #ff4757;
+            color: white;
+            animation: pulse 1s infinite;
+        }
+
+        .alarms-list {
+            margin-top: 30px;
+        }
+
+        .alarms-list h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        .alarm-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            transition: all 0.3s;
+        }
+
+        .alarm-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        .alarm-time {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .alarm-status {
+            font-size: 0.9em;
+            color: #28a745;
+        }
+
+        .btn-delete {
+            background: #ff4757;
+            color: white;
+            padding: 8px 15px;
+            font-size: 0.9em;
+        }
+
+        .btn-delete:hover {
+            background: #ff3344;
+        }
+
+        .alarm-ringing {
+            background: #ff4757;
+            color: white;
+            animation: ring 0.5s infinite alternate;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes ring {
+            0% { transform: scale(1) rotate(0deg); }
+            100% { transform: scale(1.1) rotate(5deg); }
+        }
+
+        .no-alarms {
+            text-align: center;
+            color: #999;
+            padding: 20px;
+            font-style: italic;
+        }
+
+        .audio-control {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .audio-control label {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⏰ 闹钟应用</h1>
+        
+        <div class="clock-display" id="clockDisplay">00:00:00</div>
+        
+        <div class="alarm-form">
+            <input type="time" id="alarmTime" required>
+            <button class="btn btn-add" onclick="addAlarm()">添加闹钟</button>
+        </div>
+
+        <div class="audio-control">
+            <label>
+                <input type="checkbox" id="soundEnabled" checked>
+                启用声音提醒
+            </label>
+        </div>
+
+        <div class="alarms-list">
+            <h2>已设闹钟</h2>
+            <div id="alarmsList">
+                <p class="no-alarms">暂无闹钟</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 存储闹钟的数组
+        let alarms = [];
+        let alarmAudio = null;
+        let ringingAlarm = null;
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            updateClock();
+            setInterval(updateClock, 1000);
+            
+            // 从本地存储加载闹钟
+            loadAlarms();
+            
+            // 创建音频对象
+            createAlarmSound();
+        });
+
+        // 创建闹钟声音
+        function createAlarmSound() {
+            // 使用 Web Audio API 创建蜂鸣声
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            
+            alarmAudio = {
+                context: audioContext,
+                oscillator: null,
+                gainNode: null,
+                isPlaying: false,
+                
+                play: function() {
+                    if (this.isPlaying) return;
+                    
+                    this.oscillator = this.context.createOscillator();
+                    this.gainNode = this.context.createGain();
+                    
+                    this.oscillator.connect(this.gainNode);
+                    this.gainNode.connect(this.context.destination);
+                    
+                    this.oscillator.frequency.value = 800;
+                    this.oscillator.type = 'square';
+                    this.gainNode.gain.value = 0.3;
+                    
+                    this.oscillator.start();
+                    this.isPlaying = true;
+                    
+                    // 创建蜂鸣效果
+                    setInterval(() => {
+                        if (this.oscillator && this.isPlaying) {
+                            this.gainNode.gain.value = this.gainNode.gain.value === 0 ? 0.3 : 0;
+                        }
+                    }, 200);
+                },
+                
+                stop: function() {
+                    if (this.oscillator && this.isPlaying) {
+                        this.oscillator.stop();
+                        this.oscillator = null;
+                        this.isPlaying = false;
+                    }
+                }
+            };
+        }
+
+        // 更新时钟显示
+        function updateClock() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            
+            document.getElementById('clockDisplay').textContent = `${hours}:${minutes}:${seconds}`;
+            
+            // 检查是否有闹钟需要响起
+            checkAlarms(hours, minutes, seconds);
+        }
+
+        // 检查闹钟
+        function checkAlarms(hours, minutes, seconds) {
+            if (seconds !== '00') return; // 只在整分钟检查
+            
+            const currentTime = `${hours}:${minutes}`;
+            
+            alarms.forEach(alarm => {
+                if (alarm.time === currentTime && !alarm.triggered && alarm.active) {
+                    triggerAlarm(alarm);
+                }
+            });
+        }
+
+        // 触发闹钟
+        function triggerAlarm(alarm) {
+            alarm.triggered = true;
+            ringingAlarm = alarm;
+            
+            // 播放声音
+            if (document.getElementById('soundEnabled').checked && alarmAudio) {
+                alarmAudio.play();
+            }
+            
+            // 显示通知
+            if ('Notification' in window && Notification.permission === 'granted') {
+                new Notification('闹钟响了！', {
+                    body: `时间：${alarm.time}`,
+                    icon: '⏰'
+                });
+            } else if ('Notification' in window && Notification.permission !== 'denied') {
+                Notification.requestPermission().then(permission => {
+                    if (permission === 'granted') {
+                        new Notification('闹钟响了！', {
+                            body: `时间：${alarm.time}`,
+                            icon: '⏰'
+                        });
+                    }
+                });
+            }
+            
+            // 更新界面
+            renderAlarms();
+            
+            // 添加停止按钮到页面
+            showStopButton(alarm);
+        }
+
+        // 显示停止按钮
+        function showStopButton(alarm) {
+            const stopBtn = document.createElement('button');
+            stopBtn.className = 'btn btn-stop';
+            stopBtn.id = 'stopAlarmBtn';
+            stopBtn.textContent = '🔕 停止闹钟';
+            stopBtn.onclick = () => stopAlarm(alarm);
+            
+            // 添加到容器顶部
+            const container = document.querySelector('.container');
+            const clockDisplay = document.getElementById('clockDisplay');
+            clockDisplay.after(stopBtn);
+        }
+
+        // 停止闹钟
+        function stopAlarm(alarm) {
+            // 停止声音
+            if (alarmAudio) {
+                alarmAudio.stop();
+            }
+            
+            // 移除停止按钮
+            const stopBtn = document.getElementById('stopAlarmBtn');
+            if (stopBtn) {
+                stopBtn.remove();
+            }
+            
+            // 重置闹钟状态
+            alarm.triggered = false;
+            ringingAlarm = null;
+            
+            // 保存更改
+            saveAlarms();
+            renderAlarms();
+        }
+
+        // 添加闹钟
+        function addAlarm() {
+            const timeInput = document.getElementById('alarmTime');
+            const time = timeInput.value;
+            
+            if (!time) {
+                alert('请选择时间！');
+                return;
+            }
+            
+            // 检查是否已存在
+            const exists = alarms.some(alarm => alarm.time === time);
+            if (exists) {
+                alert('该时间的闹钟已存在！');
+                return;
+            }
+            
+            const alarm = {
+                id: Date.now(),
+                time: time,
+                active: true,
+                triggered: false
+            };
+            
+            alarms.push(alarm);
+            alarms.sort((a, b) => a.time.localeCompare(b.time));
+            
+            saveAlarms();
+            renderAlarms();
+            
+            timeInput.value = '';
+            
+            // 请求通知权限
+            if ('Notification' in window && Notification.permission !== 'granted') {
+                Notification.requestPermission();
+            }
+        }
+
+        // 删除闹钟
+        function deleteAlarm(id) {
+            if (ringingAlarm && ringingAlarm.id === id) {
+                stopAlarm(ringingAlarm);
+            }
+            
+            alarms = alarms.filter(alarm => alarm.id !== id);
+            saveAlarms();
+            renderAlarms();
+        }
+
+        // 切换闹钟状态
+        function toggleAlarm(id) {
+            const alarm = alarms.find(a => a.id === id);
+            if (alarm) {
+                alarm.active = !alarm.active;
+                alarm.triggered = false;
+                saveAlarms();
+                renderAlarms();
+            }
+        }
+
+        // 渲染闹钟列表
+        function renderAlarms() {
+            const listContainer = document.getElementById('alarmsList');
+            
+            if (alarms.length === 0) {
+                listContainer.innerHTML = '<p class="no-alarms">暂无闹钟</p>';
+                return;
+            }
+            
+            listContainer.innerHTML = '';
+            
+            alarms.forEach(alarm => {
+                const item = document.createElement('div');
+                item.className = 'alarm-item';
+                if (ringingAlarm && ringingAlarm.id === alarm.id) {
+                    item.classList.add('alarm-ringing');
+                }
+                
+                const statusText = alarm.active ? '已启用' : '已禁用';
+                const statusColor = alarm.active ? '#28a745' : '#999';
+                
+                item.innerHTML = `
+                    <div>
+                        <div class="alarm-time">${alarm.time}</div>
+                        <div class="alarm-status" style="color: ${statusColor}">${statusText}</div>
+                    </div>
+                    <div>
+                        <button class="btn" onclick="toggleAlarm(${alarm.id})" 
+                                style="background: ${alarm.active ? '#ffc107' : '#28a745'}; color: white; margin-right: 5px;">
+                            ${alarm.active ? '⏸️' : '▶️'}
+                        </button>
+                        <button class="btn btn-delete" onclick="deleteAlarm(${alarm.id})">🗑️</button>
+                    </div>
+                `;
+                
+                listContainer.appendChild(item);
+            });
+        }
+
+        // 保存闹钟到本地存储
+        function saveAlarms() {
+            localStorage.setItem('alarms', JSON.stringify(alarms));
+        }
+
+        // 从本地存储加载闹钟
+        function loadAlarms() {
+            const saved = localStorage.getItem('alarms');
+            if (saved) {
+                alarms = JSON.parse(saved);
+                renderAlarms();
+            }
+        }
+
+        // 页面关闭前停止闹钟
+        window.addEventListener('beforeunload', function() {
+            if (alarmAudio && alarmAudio.isPlaying) {
+                alarmAudio.stop();
+            }
+        });
+    </script>
+</body>
+</html>
