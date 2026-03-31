@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>可爱的小狗之家</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            padding: 40px 0;
+        }
+
+        header h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .dog-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            padding: 20px 0;
+        }
+
+        .dog-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .dog-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .dog-image {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            background: #f0f0f0;
+        }
+
+        .dog-info {
+            padding: 25px;
+        }
+
+        .dog-name {
+            font-size: 1.8em;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .dog-breed {
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .dog-description {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .adopt-btn {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: transform 0.2s ease;
+        }
+
+        .adopt-btn:hover {
+            transform: scale(1.05);
+        }
+
+        footer {
+            text-align: center;
+            color: white;
+            padding: 40px 0;
+            margin-top: 40px;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2em;
+            }
+            
+            .dog-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🐕 可爱的小狗之家</h1>
+            <p>找到你最好的毛茸茸朋友</p>
+        </header>
+
+        <div class="dog-grid">
+            <div class="dog-card">
+                <img src="https://images.unsplash.com/photo-1591769225440-811ad7d6eca6?w=400&h=300&fit=crop" alt="金毛寻回犬" class="dog-image">
+                <div class="dog-info">
+                    <h2 class="dog-name">豆豆</h2>
+                    <p class="dog-breed">金毛寻回犬</p>
+                    <p class="dog-description">豆豆是一只温柔友好的金毛，喜欢和孩子们玩耍。它已经完成了基本训练，会握手和坐下。</p>
+                    <a href="#" class="adopt-btn">领养我</a>
+                </div>
+            </div>
+
+            <div class="dog-card">
+                <img src="https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?w=400&h=300&fit=crop" alt="法国斗牛犬" class="dog-image">
+                <div class="dog-info">
+                    <h2 class="dog-name">布丁</h2>
+                    <p class="dog-breed">法国斗牛犬</p>
+                    <p class="dog-description">布丁是个小调皮，但非常粘人。它喜欢睡觉和吃零食，是完美的公寓伴侣。</p>
+                    <a href="#" class="adopt-btn">领养我</a>
+                </div>
+            </div>
+
+            <div class="dog-card">
+                <img src="https://images.unsplash.com/photo-1587300004794-3c29c0d8a6fa?w=400&h=300&fit=crop" alt="柴犬" class="dog-image">
+                <div class="dog-info">
+                    <h2 class="dog-name">小花</h2>
+                    <p class="dog-breed">柴犬</p>
+                    <p class="dog-description">小花活泼好动，对陌生人有点害羞，但对主人非常忠诚。喜欢户外活动和追球。</p>
+                    <a href="#" class="adopt-btn">领养我</a>
+                </div>
+            </div>
+
+            <div class="dog-card">
+                <img src="https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=400&h=300&fit=crop" alt="比格犬" class="dog-image">
+                <div class="dog-info">
+                    <h2 class="dog-name">旺财</h2>
+                    <p class="dog-breed">比格犬</p>
+                    <p class="dog-description">旺财精力充沛，嗅觉灵敏。它喜欢探索新地方，需要足够的运动空间。</p>
+                    <a href="#" class="adopt-btn">领养我</a>
+                </div>
+            </div>
+
+            <div class="dog-card">
+                <img src="https://images.unsplash.com/photo-1517849845537-4d257902454a?w=400&h=300&fit=crop" alt="边境牧羊犬" class="dog-image">
+                <div class="dog-info">
+                    <h2 class="dog-name">小黑</h2>
+                    <p class="dog-breed">边境牧羊犬</p>
+                    <p class="dog-description">小黑非常聪明，学习能力强。适合有经验的主人，可以学习各种技巧。</p>
+                    <a href="#" class="adopt-btn">领养我</a>
+                </div>
+            </div>
+
+            <div class="dog-card">
+                <img src="https://images.unsplash.com/photo-1537151608828-ea2b11777ee8?w=400&h=300&fit=crop" alt="柯基犬" class="dog-image">
+                <div class="dog-info">
+                    <h2 class="dog-name">奶茶</h2>
+                    <p class="dog-breed">柯基犬</p>
+                    <p class="dog-description">奶茶有着标志性的小短腿和大耳朵，性格开朗，喜欢和人互动，是家庭的好伙伴。</p>
+                    <a href="#" class="adopt-btn">领养我</a>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>© 2024 可爱的小狗之家 | 用爱呵护每一个生命 🐾</p>
+        </footer>
+    </div>
+</body>
+</html>
